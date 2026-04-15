@@ -1,0 +1,228 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <limits> // for numeric_limits
+#include <fstream>
+#include <unordered_map>
+#include <sstream>
+using namespace std;
+
+// Function to split a string by a delimiter
+vector<string> split(string target, string delimiter) {
+    vector<string> result;
+    size_t pos = 0;
+
+    while ((pos = target.find(delimiter)) != string::npos) {
+        result.push_back(target.substr(0, pos));
+        target.erase(0, pos + delimiter.length());
+    }
+    result.push_back(target); // Add the last remaining part
+    return result;
+}
+
+// Function to recursively print binary representation of n
+void binaryPrint(int n) {
+    if (n == 0) {
+        cout << 0;
+        return;
+    }
+    if (n > 1) {
+        binaryPrint(n / 2);
+    }
+    cout << n % 2;
+}
+
+// Function to print binary numbers with a given prefix and k binary digits
+void numbers(string prefix, int k) {
+    if (k == 0) {
+        cout << prefix << endl;
+    } else {
+        numbers(prefix + "0", k - 1);
+        numbers(prefix + "1", k - 1);
+    }
+}
+
+// Function to check if the game can be won
+bool bears(int n) {
+    if (n < 42) {
+        return false;
+    }
+    if (n == 42) {
+        return true;
+    }
+    if (n % 2 == 0 && bears(n / 2)) {
+        return true;
+    }
+    if ((n % 3 == 0 || n % 4 == 0)) {
+        int lastDigit = n % 10;
+        int secondLastDigit = (n % 100) / 10;
+        int product = lastDigit * secondLastDigit;
+        if (product > 0 && bears(n - product)) {
+            return true;
+        }
+    }
+    if (n % 5 == 0 && bears(n - 42)) {
+        return true;
+    }
+    return false;
+}
+
+// List of phishing words with their point values
+unordered_map<string, int> phishingWords = {
+        {"password", 3}, {"bank", 3}, {"credit card", 3}, {"social security", 3},
+        {"login", 2}, {"verify", 2}, {"click here", 2}, {"urgent", 2},
+        {"limited time", 2}, {"account", 1}, {"security", 1}, {"confirm", 1},
+        {"update", 1}, {"billing", 2}, {"secure", 2}, {"unusual activity", 3},
+        {"locked", 2}, {"dear customer", 1}, {"personal information", 3}, {"important", 2},
+        {"paypal", 2}, {"amazon", 2}, {"ebay", 2}, {"winner", 3}, {"congratulations", 3},
+        {"unsubscribe", 1}, {"free", 2}, {"risk", 2}, {"alert", 2}, {"refund", 2}
+};
+
+// Function to scan the text for phishing keywords
+void scanText(const string &text) {
+    int totalPoints = 0; // Variable to hold total points
+    unordered_map<string, int> wordCount; // Map to keep track of the occurrences of each word
+
+    for (const auto &entry : phishingWords) {
+        size_t pos = text.find(entry.first); // Search for the word in the text
+        while (pos != string::npos) { // While the word is found
+            wordCount[entry.first]++; // Increment the occurrence count of the word
+            totalPoints += entry.second; // Add the word's points to the total points
+            pos = text.find(entry.first, pos + 1); // Search for the word again
+        }
+    }
+
+    for (const auto &entry : wordCount) {
+        cout << "Found: " << entry.first << " - Occurrences: " << entry.second
+             << " - Points: " << entry.second * phishingWords[entry.first] << endl; // Display the word, its occurrence count, and points
+    }
+
+    cout << "Total Phishing Points: " << totalPoints << endl; // Display total phishing points
+}
+
+// Menu to run the functions
+int main() {
+    int choice;
+    bool validInput = false;
+
+    while (true) {
+        cout << "Choose an option:\n";
+        cout << "1. Split a string\n";
+        cout << "2. Convert a number to binary\n";
+        cout << "3. Generate binary numbers with a prefix\n";
+        cout << "4. Check if you can win the bear game\n";
+        cout << "5. Scan for phishing keywords in a text file\n";
+        cout << "6. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (cin.fail()) {
+            cin.clear(); // Clear the error flag
+            cin.ignore(numeric_limits<streamsize>::max(), '\n'); // Ignore invalid input
+            cout << "Invalid choice. Please select a valid option." << endl;
+            continue;
+        }
+
+        switch (choice) {
+            case 1: {
+                string inputString, delimiter;
+                cout << "Enter the string to split: ";
+                cin.ignore(); // Clear the newline character from input buffer
+                getline(cin, inputString);
+                cout << "Enter the delimiter (leave empty for space): ";
+                getline(cin, delimiter);
+                if (delimiter.empty()) {
+                    delimiter = " ";
+                }
+                vector<string> result = split(inputString, delimiter);
+                cout << "[";
+                for (size_t i = 0; i < result.size(); ++i) {
+                    cout << "'" << result[i] << "'";
+                    if (i < result.size() - 1) {
+                        cout << ", "; // Add a comma and space for all but the last element
+                    }
+                }
+                cout << "]" << endl;
+                break;
+            }
+            case 2: {
+                int n;
+                validInput = false;
+                while (!validInput) {
+                    cout << "Enter a non-negative integer: ";
+                    cin >> n;
+                    if (cin.fail() || n < 0) {
+                        cin.clear(); // Clear the error flag
+                        cin.ignore(numeric_limits<streamsize>::max(), '\n'); // Ignore invalid input
+                        cout << "Invalid input. Please enter a non-negative integer." << endl;
+                    } else {
+                        validInput = true;
+                    }
+                }
+                cout << "Binary representation of " << n << ": ";
+                binaryPrint(n);
+                cout << endl;
+                break;
+            }
+            case 3: {
+                string prefix;
+                int k;
+                cout << "Enter a binary prefix (string of 0's and 1's): ";
+                cin >> prefix;
+                validInput = false;
+                while (!validInput) {
+                    cout << "Enter the number of binary digits to generate: ";
+                    cin >> k;
+                    if (cin.fail() || k < 0) {
+                        cin.clear(); // Clear the error flag
+                        cin.ignore(numeric_limits<streamsize>::max(), '\n'); // Ignore invalid input
+                        cout << "Invalid input. Please enter a non-negative integer for the number of digits." << endl;
+                    } else {
+                        validInput = true;
+                    }
+                }
+                cout << "Generated binary numbers:\n";
+                numbers(prefix, k);
+                break;
+            }
+            case 4: {
+                int n;
+                validInput = false;
+                while (!validInput) {
+                    cout << "Enter the number of bears: ";
+                    cin >> n;
+                    if (cin.fail()) {
+                        cin.clear(); // Clear the error flag
+                        cin.ignore(numeric_limits<streamsize>::max(), '\n'); // Discard invalid input
+                        cout << "Invalid input! Please enter a valid integer." << endl;
+                    } else {
+                        validInput = true; // Input is valid
+                    }
+                }
+                if (bears(n)) {
+                    cout << "Yes, you can win the game!" << endl;
+                } else {
+                    cout << "No, you cannot win the game." << endl;
+                }
+                break;
+            }
+            case 5: {
+                ifstream file("email.txt"); // Open the email file
+                if (!file) { // Check for an error in opening the file
+                    cerr << "Error opening file." << endl; // Print error message
+                    break;
+                }
+                stringstream buffer; // Create a string stream to read the file content
+                buffer << file.rdbuf(); // Read the entire file
+                string text = buffer.str(); // Convert the stream content to a string
+                scanText(text); // Scan the text extracted from the file
+                break;
+            }
+            case 6:
+                cout << "Exiting the program." << endl;
+                return 0; // Exit the program
+            default:
+                cout << "Invalid choice. Please select a valid option." << endl;
+        }
+    }
+}
